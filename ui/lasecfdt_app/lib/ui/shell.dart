@@ -116,14 +116,23 @@ class _NavRail extends StatelessWidget {
       color: AppTheme.surface.withAlpha(AppTheme.reducedEffects ? 255 : 150),
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(14)),
-          child: const Icon(Icons.hub_rounded, color: Colors.white, size: 26),
+        Tooltip(
+          message: 'Voltar aos projetos',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => closeProjectToList(context, state),
+            child: Column(children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(14)),
+                child: const Icon(Icons.hub_rounded, color: Colors.white, size: 26),
+              ),
+              const SizedBox(height: 6),
+              Text('LasecFDT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppTheme.text)),
+            ]),
+          ),
         ),
-        const SizedBox(height: 6),
-        Text('LasecFDT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppTheme.text)),
         const SizedBox(height: 18),
         item(AppPage.project, Icons.account_tree_rounded, 'Projeto'),
         item(AppPage.catalog, Icons.inventory_2_rounded, 'Catálogo'),

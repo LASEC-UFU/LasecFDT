@@ -23,6 +23,7 @@ namespace LasecFDT.Core.Rpc
         public const string ProjectOpen = "project.open";         // ProjectRef → ProjectDto
         public const string ProjectSave = "project.save";         // ProjectRef? (nome = salvar como) → ProjectDto
         public const string ProjectClose = "project.close";       // → bool
+        public const string ProjectDelete = "project.delete";     // ProjectRef → bool (apaga o arquivo da planta)
         public const string ProjectCurrent = "project.current";   // → ProjectDto (null se nenhum)
 
         public const string NodeAdd = "node.add";                 // NodeAddParams → NodeDto

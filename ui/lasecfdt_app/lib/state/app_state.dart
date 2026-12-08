@@ -305,6 +305,12 @@ class AppState extends ChangeNotifier {
         _setProject(null);
       });
 
+  Future<bool> deleteProject(String name) => _run(() async {
+        await host.call('project.delete', {'name': name});
+        if (project != null && (project!['name'] as String?)?.toLowerCase() == name.toLowerCase()) _setProject(null);
+        toast('Projeto "$name" apagado.');
+      });
+
   bool get projectReadOnly => project?['readOnly'] == true;
   bool get projectDirty => project?['dirty'] == true || nodes.values.any((n) => n['dirty'] == true);
 

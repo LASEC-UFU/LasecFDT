@@ -232,6 +232,35 @@ namespace LasecFDT.Host
             _project = null; _projectName = null; _readOnly = false; _lockedBy = null; _dirty = false;
         }
 
+        /// <summary>
+        /// Apaga o projeto da pasta da planta. Se estiver aberto nesta estação, é fechado antes (DTMs liberados);
+        /// se estiver em edição em outra estação, recusa. O lease do projeto é mantido durante a exclusão.
+        /// </summary>
+        public async Task<bool> DeleteProjectAsync(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) throw Bad("Informe o nome do projeto.");
+            name = name.Trim();
+            await EnterAsync().ConfigureAwait(false);
+            try
+            {
+                string path = ProjectPath(name);
+                if (!File.Exists(path)) throw Bad($"Projeto '{name}' não encontrado.");
+                if (_project != null && string.Equals(_projectName, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (_readOnly) throw Bad($"O projeto '{name}' está em edição na estação {_lockedBy}.");
+                    await CloseCoreAsync().ConfigureAwait(false);
+                }
+                var owner = _leases.TryAcquire(ProjectKey(name), "apagando o projeto");
+                if (owner != null) throw Bad($"O projeto '{name}' está em edição na estação {owner.Station}.");
+                try { File.Delete(path); }
+                finally { _leases.Release(ProjectKey(name)); }
+                _audit.Write("project.delete", name);
+                Emit("project", null, "deleted", name);
+                return true;
+            }
+            finally { _gate.Release(); }
+        }
+
         public ProjectDto Current() => _project == null ? null : ProjectDto();
 
         private ProjectDto ProjectDto() => new ProjectDto

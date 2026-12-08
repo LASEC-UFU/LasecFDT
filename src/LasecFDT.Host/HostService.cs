@@ -152,6 +152,13 @@ namespace LasecFDT.Host
                 }
                 case HostMethods.ProjectSave: return R(await _ws.SaveProjectAsync(p == null ? null : P<ProjectRef>(p).Name).ConfigureAwait(false));
                 case HostMethods.ProjectClose: return JsonValue.Create(await _ws.CloseProjectAsync().ConfigureAwait(false));
+                case HostMethods.ProjectDelete:
+                {
+                    var name = P<ProjectRef>(p).Name;
+                    var ok = await _ws.DeleteProjectAsync(name).ConfigureAwait(false);
+                    if (string.Equals(_settings.LastProject, name?.Trim(), StringComparison.OrdinalIgnoreCase)) { _settings.LastProject = null; SaveSettings(); }
+                    return JsonValue.Create(ok);
+                }
                 case HostMethods.ProjectCurrent: return _ws.Current() == null ? new JsonObject() : R(_ws.Current()); // {} = nenhum projeto
 
                 case HostMethods.NodeAdd: return R(await _ws.AddNodeAsync(P<NodeAddParams>(p)).ConfigureAwait(false));

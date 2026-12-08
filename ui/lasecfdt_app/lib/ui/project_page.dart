@@ -8,6 +8,22 @@ import 'parameters_dialog.dart';
 import 'scan_dialog.dart';
 import 'widgets.dart';
 
+/// Fecha o projeto aberto (pedindo confirmação se houver alterações não salvas) e volta à lista de projetos.
+/// Usado pelo botão "Fechar" e pelo logotipo do LasecFDT na barra lateral.
+Future<void> closeProjectToList(BuildContext context, AppState state) async {
+  state.go(AppPage.project);
+  if (state.project == null) return;
+  if (state.projectDirty &&
+      !await confirm(context,
+          title: 'Fechar projeto',
+          message: 'Há alterações não salvas. Fechar mesmo assim? Os DTMs serão liberados e as telas fechadas.',
+          action: 'Fechar sem salvar',
+          danger: true)) {
+    return;
+  }
+  await state.closeProject();
+}
+
 class ProjectPage extends StatelessWidget {
   const ProjectPage({required this.state, super.key});
   final AppState state;
@@ -36,6 +52,16 @@ class _StartViewState extends State<_StartView> {
   }
 
   void _reload() => setState(() => _projects = widget.state.listProjects());
+
+  Future<void> _delete(String name) async {
+    final ok = await confirm(context,
+        title: 'Apagar projeto',
+        message: 'Apagar o projeto "$name"? O arquivo é removido da pasta da planta para todas as estações. Esta ação não pode ser desfeita.',
+        action: 'Apagar',
+        danger: true);
+    if (!ok) return;
+    if (await widget.state.deleteProject(name)) _reload();
+  }
 
   Future<void> _new() async {
     final name = await askText(context, title: 'Novo projeto', label: 'Nome do projeto', action: 'Criar');
@@ -104,9 +130,15 @@ class _StartViewState extends State<_StartView> {
                             title: Text('${p['name']}', style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.text)),
                             subtitle: Text('${p['nodes']} nó(s) · alterado em ${_date(p['modifiedUtc'])}',
                                 style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-                            trailing: locked
-                                ? Pill('Em edição em ${p['lockedBy']}', color: AppTheme.warning, icon: Icons.lock_rounded)
-                                : Icon(Icons.chevron_right_rounded, color: AppTheme.textSecondary),
+                            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                              if (locked) Pill('Em edição em ${p['lockedBy']}', color: AppTheme.warning, icon: Icons.lock_rounded),
+                              IconButton(
+                                tooltip: locked ? 'Em edição em outra estação' : 'Apagar projeto',
+                                onPressed: locked ? null : () => _delete(p['name'] as String),
+                                icon: Icon(Icons.delete_outline_rounded, color: locked ? AppTheme.textSecondary.withAlpha(90) : AppTheme.danger),
+                              ),
+                              if (!locked) Icon(Icons.chevron_right_rounded, color: AppTheme.textSecondary),
+                            ]),
                             onTap: () => s.openProject(p['name'] as String),
                           ),
                         );
@@ -222,17 +254,7 @@ class _Toolbar extends StatelessWidget {
       ),
       const SizedBox(width: 8),
       OutlinedButton.icon(
-        onPressed: () async {
-          if (state.projectDirty &&
-              !await confirm(context,
-                  title: 'Fechar projeto',
-                  message: 'Há alterações não salvas. Fechar mesmo assim? Os DTMs serão liberados e as telas fechadas.',
-                  action: 'Fechar sem salvar',
-                  danger: true)) {
-            return;
-          }
-          await state.closeProject();
-        },
+        onPressed: () => closeProjectToList(context, state),
         icon: const Icon(Icons.close_rounded, size: 18),
         label: const Text('Fechar'),
       ),
