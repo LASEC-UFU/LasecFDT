@@ -81,6 +81,7 @@ namespace LasecFDT.TestHost
             {
                 // Distâncias aplicadas após o dimensionamento final da janela (DPI).
                 mainSplit.SplitterDistance = Math.Min(460, ClientSize.Width / 3);
+                if (_auto?.ScrollUi == true) mainSplit.Panel1Collapsed = true;
                 rightSplit.SplitterDistance = (int)(rightSplit.Height * 0.72);
                 Log("Processo: " + DepStatus);
                 LoadCatalog(); if (_auto != null) BeginInvoke(new Action(RunAuto)); };
@@ -173,6 +174,12 @@ namespace LasecFDT.TestHost
                     var host = new DtmActiveXHost(s, FdtXml.FunctionCall(f.FunctionId, f.ApplicationId), _auto?.Order ?? ActiveXInitOrder.EmbedThenInit);
                     if (host.Open(tab))
                     {
+                        if (_auto?.ScrollUi == true)
+                        {
+                            tab.AutoScroll = true;
+                            host.Control.Dock = DockStyle.None;
+                            host.Control.Size = new Size(1600, 1000);
+                        }
                         tab.Text = $"{label} — {f.Name}";
                         var o = new OpenDtm { Session = s, Parent = parent, Link = link, Host = host, Tab = tab };
                         tab.Tag = o;

@@ -33,12 +33,15 @@ namespace LasecFDT.Fdt1.Comm
         public float Pv { get; set; } = 25.0f;
         public float LoopCurrent { get; set; } = 12.0f;
         public float PercentRange { get; set; } = 50.0f;
+        public float Damping { get; set; }
+        public float UpperRange { get; set; } = 100.0f;
+        public float LowerRange { get; set; }
 
         /// <summary>Respostas fixas (dados em hex) por comando — sobrepõem o comportamento interno.</summary>
         public Dictionary<int, string> FixedResponses { get; } = new Dictionary<int, string>();
         /// <summary>Data do comando 13 (dia, mês, ano−1900): 01/01/2026.</summary>
         public byte[] Date { get; set; } = { 1, 1, 126 };
-        /// <summary>Comandos de escrita aceitos (17, 18) — para os testes conferirem o que foi gravado.</summary>
+        /// <summary>Comandos de escrita aceitos — para os testes conferirem o que foi gravado.</summary>
         public List<int> Writes { get; } = new List<int>();
         public List<string> Log { get; } = new List<string>();
 
@@ -70,6 +73,18 @@ namespace LasecFDT.Fdt1.Comm
                     case 3: data = F(LoopCurrent).Concat(new[] { PvUnit }).Concat(F(Pv)).ToArray(); break;
                     case 12: data = PackedAscii(Message, 32); break;
                     case 13: data = PackedAscii(Tag, 8).Concat(PackedAscii(Descriptor, 16)).Concat(Date).ToArray(); break;
+                    case 14: data = new byte[] { 0, 0, 1, PvUnit }.Concat(F(1000)).Concat(F(-1000)).Concat(F(0.1f)).ToArray(); break;
+                    case 15: data = new byte[] { 0, 0, PvUnit }.Concat(F(UpperRange)).Concat(F(LowerRange)).Concat(F(Damping)).Concat(new byte[] { 0, ManufacturerId }).ToArray(); break;
+                    case 34 when request != null && request.Length == 4:
+                        var dampingBytes = request.Reverse().ToArray();
+                        var damping = BitConverter.ToSingle(dampingBytes, 0);
+                        if (float.IsNaN(damping) || float.IsInfinity(damping) || damping < 0) { data = new byte[0]; rc = 3; break; }
+                        Damping = damping; data = request.ToArray(); Writes.Add(command); break;
+                    case 35 when request != null && request.Length == 9:
+                        var upper = BitConverter.ToSingle(request.Skip(1).Take(4).Reverse().ToArray(), 0);
+                        var lower = BitConverter.ToSingle(request.Skip(5).Take(4).Reverse().ToArray(), 0);
+                        if (float.IsNaN(upper) || float.IsInfinity(upper) || float.IsNaN(lower) || float.IsInfinity(lower) || upper <= lower) { data = new byte[0]; rc = 3; break; }
+                        PvUnit = request[0]; UpperRange = upper; LowerRange = lower; data = request.ToArray(); Writes.Add(command); break;
                     // Escritas universais: o instrumento guarda e devolve os dados recebidos (eco), como um instrumento real.
                     case 17 when request != null && request.Length >= 24:
                         Message = UnpackAscii(request.Take(24).ToArray()).TrimEnd(); data = request.Take(24).ToArray(); Writes.Add(command); break;

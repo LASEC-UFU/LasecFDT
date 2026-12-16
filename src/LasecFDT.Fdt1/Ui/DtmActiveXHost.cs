@@ -57,6 +57,7 @@ namespace LasecFDT.Fdt1.Ui
     public sealed class DtmActiveXHost : IDisposable
     {
         private GenericAxHost _ax;
+        private NumericEditCompatibility _numericInput;
         /// <summary>Controle .NET (servidor COM em mscoree.dll) hospedado diretamente, sem AxHost.</summary>
         private Control _managed;
         public DtmSession Session { get; }
@@ -162,6 +163,7 @@ namespace LasecFDT.Fdt1.Ui
             }
 
             if (Order == ActiveXInitOrder.EmbedThenInit && !InitControl(_ax.GetOcx())) { DisposeAx(); return false; }
+            if (Initialized) _numericInput = new NumericEditCompatibility(_ax);
             DtmSession.Trace?.Invoke($"ActiveX {ControlClsid} invoke={InvokeId} Init={Initialized} ({sw.ElapsedMilliseconds} ms)");
             return Initialized;
         }
@@ -251,6 +253,8 @@ namespace LasecFDT.Fdt1.Ui
 
         private void DisposeAx()
         {
+            _numericInput?.Dispose();
+            _numericInput = null;
             if (_managed != null)
             {
                 _managed.Parent?.Controls.Remove(_managed);

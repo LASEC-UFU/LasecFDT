@@ -61,7 +61,7 @@ jobs:
       # Testes que não dependem de DTMs, porta virtual nem hardware (os demais se marcam como ignorados no runner).
       - name: Testes (sem hardware)
         run: |
-          dotnet test tests/LasecFDT.Tests -c Release --nologo --filter "FullyQualifiedName~HostTests|FullyQualifiedName~SchemaLocatorTests"
+          dotnet test tests/LasecFDT.Tests -c Release --nologo --filter "FullyQualifiedName~HostTests|FullyQualifiedName~SchemaLocatorTests|FullyQualifiedName~NumericEditTests"
 
       - name: Build do instalador
         run: |
@@ -84,6 +84,8 @@ jobs:
           name: LasecFDT ${{ env.TAG }}
           body: |
             **LasecFDT ${{ env.TAG }}**: Frame FDT 1.2 com interface moderna, para estações e servidores de terminal (thin clients).
+
+            Correção de entrada decimal em campos nativos dos DTMs: ponto e vírgula seguem o separador exibido pelo campo, evitando que `2.5` seja interpretado como `25` em Windows pt-BR. Validado no LD301 DTM com escrita e releitura HART de damping; não exige trocar o idioma do VS Code ou do Windows.
 
             ## ⚠️ Antes de usar: schemas HART
 

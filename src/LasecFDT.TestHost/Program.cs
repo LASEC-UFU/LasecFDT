@@ -46,6 +46,8 @@ namespace LasecFDT.TestHost
         public string Screenshot;
         public string Report;
         public bool SetCommNull;
+        /// <summary>--scroll-ui: expose fixed-size legacy controls on a small diagnostic desktop.</summary>
+        public bool ScrollUi;
         /// <summary>--parent sim | progid/clsid do Comm DTM: liga o DTM a um canal de comunicação antes de abrir a UI.</summary>
         public string Parent;
         /// <summary>--parent-prop Nome=Valor (repetível): propriedades do data set PropertyBag do DTM pai (ex.: Port=COM20).</summary>
@@ -71,6 +73,7 @@ namespace LasecFDT.TestHost
                 Screenshot = Opt("--screenshot"),
                 Report = Opt("--report"),
                 SetCommNull = Array.IndexOf(a, "--setcomm-null") >= 0,
+                ScrollUi = Array.IndexOf(a, "--scroll-ui") >= 0,
                 Parent = Opt("--parent"),
                 HartSimPort = Opt("--hart-sim"),
                 TrapNative = Array.IndexOf(a, "--trap-native") >= 0,
