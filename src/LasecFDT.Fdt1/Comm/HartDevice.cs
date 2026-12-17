@@ -76,7 +76,7 @@ namespace LasecFDT.Fdt1.Comm
                     case 14: data = new byte[] { 0, 0, 1, PvUnit }.Concat(F(1000)).Concat(F(-1000)).Concat(F(0.1f)).ToArray(); break;
                     case 15: data = new byte[] { 0, 0, PvUnit }.Concat(F(UpperRange)).Concat(F(LowerRange)).Concat(F(Damping)).Concat(new byte[] { 0, ManufacturerId }).ToArray(); break;
                     case 34 when request != null && request.Length == 4:
-                        var dampingBytes = request.Reverse().ToArray();
+                        var dampingBytes = Enumerable.Reverse(request).ToArray();
                         var damping = BitConverter.ToSingle(dampingBytes, 0);
                         if (float.IsNaN(damping) || float.IsInfinity(damping) || damping < 0) { data = new byte[0]; rc = 3; break; }
                         Damping = damping; data = request.ToArray(); Writes.Add(command); break;
